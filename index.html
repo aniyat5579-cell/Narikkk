@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Важный question 🙃</title>
+    <style>
+        html, body {
+            position: fixed;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background 0.5s ease;
+        }
+
+        /* Полноэкранные фоны */
+        .full-screen-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: 999;
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        #finalBg { background-image: url('Back.jpg'); }
+        #weBg { background-image: url('we.jpg'); z-index: 1001; }
+
+        .full-screen-bg.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Тексты поверх фонов */
+        .full-screen-text {
+            position: fixed;
+            color: #fff;
+            font-size: 3rem;
+            font-weight: 900;
+            text-align: center;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out 0.4s;
+            pointer-events: none;
+            width: 90%;
+            max-width: 600px;
+        }
+        #finalText { z-index: 1000; }
+        #weText { z-index: 1002; font-size: 2.5rem; }
+
+        .full-screen-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Контейнер игры */
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 40px 25px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(255, 77, 109, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid #fff;
+            width: 85%;
+            max-width: 360px;
+            box-sizing: border-box;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.2rem;
+            margin-bottom: 35px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            width: 100%;
+        }
+
+        .buttons.vertical {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 6px 0 #cc1139;
+            transform: translateY(0);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn:active {
+            transform: translateY(6px) !important;
+            box-shadow: 0 0px 0 #cc1139 !important;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #ff4d6d, #ff758f);
+            color: white;
+            box-shadow: 0 6px 0 #cc1139, 0 10px 20px rgba(255, 77, 109, 0.3);
+            transition: all 0.25s ease-out;
+            z-index: 2;
+            white-space: normal;
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #ff4d6d;
+            border: 2px solid #ff4d6d;
+            box-shadow: 0 6px 0 #ff4d6d, 0 10px 20px rgba(0, 0, 0, 0.05);
+            position: relative; 
+            white-space: nowrap;
+            transition: background 0.2s;
+            z-index: 1;
+        }
+
+        .stage2-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff758f, #ff8fa3);
+            color: white;
+            box-shadow: 0 6px 0 #cc1139;
+            text-transform: none;
+        }
+
+        /* Холст для салютов */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1003; /* Поверх фото we.jpg */
+            pointer-events: none;
+        }
+
+        /* Контейнер и стили для спавна аниме гифок */
+        .anime-gif {
+            position: fixed;
+            z-index: 1004; /* Самый верхний слой */
+            pointer-events: none;
+            max-width: 140px;
+            max-height: 140px;
+            object-fit: contain;
+            transform: scale(0);
+            opacity: 0;
+            animation: gifLife 2.5s ease-in-out forwards;
+        }
+
+        @keyframes gifLife {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            20% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+            40% { transform: scale(1) rotate(0deg); }
+            80% { transform: scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: scale(0.2) translateY(-30px); opacity: 0; }
+        }
+
+        /* Анимации тряски */
+        .shake-light { animation: shakeL 0.3s ease-in-out; }
+        @keyframes shakeL {
+            0%, 100% { margin-left: 0; }
+            20%, 60% { margin-left: -6px; }
+            40%, 80% { margin-left: 6px; }
+        }
+
+        .shake-hard { animation: shakeH 0.4s infinite; }
+        @keyframes shakeH {
+            0% { transform: translate(var(--tx, 0), var(--ty, 0)) scale(1); }
+            10% { transform: translate(calc(var(--tx, 0) - 4px), calc(var(--ty, 0) - 2px)) scale(1.02); color: red; }
+            30% { transform: translate(calc(var(--tx, 0) + 4px), calc(var(--ty, 0) + 3px)); }
+            50% { transform: translate(calc(var(--tx, 0) - 5px), calc(var(--ty, 0) - 1px)); }
+            70% { transform: translate(calc(var(--tx, 0) + 4px), calc(var(--ty, 0) + 2px)); }
+            90% { transform: translate(calc(var(--tx, 0) - 2px), calc(var(--ty, 0) + 3px)); }
+            100% { transform: translate(var(--tx, 0), var(--ty, 0)) scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="finalBg" class="full-screen-bg"></div>
+    <div id="finalText" class="full-screen-text">Урааа!<br>Я тебя тоже Котакбасым🥰🥰🥰</div>
+
+    <div id="weBg" class="full-screen-bg"></div>
+    <div id="weText" class="full-screen-text">ЭТО МЫ🧑‍🦲👌🏻 💗👈🏻👩‍🦲</div>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="container" id="mainContainer">
+        <h1 id="question">Ты меня любишь м? 🥺</h1>
+        <div class="buttons" id="btnBlock">
+            <button class="btn" id="yesBtn">КНЧ😁</button>
+            <button class="btn" id="noBtn">Нет</button>
+        </div>
+    </div>
+
+    <audio id="fartSound" src="farts-4.mp3" preload="auto"></audio>
+    <audio id="kissSound" src="kiss.mp3" preload="auto"></audio>
+    <audio id="tuturuSound" src="tuturu.mp3" preload="auto"></audio>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const question = document.getElementById('question');
+        const fartSound = document.getElementById('fartSound');
+        const kissSound = document.getElementById('kissSound');
+        const tuturuSound = document.getElementById('tuturuSound');
+        const finalBg = document.getElementById('finalBg');
+        const finalText = document.getElementById('finalText');
+        const weBg = document.getElementById('weBg');
+        const weText = document.getElementById('weText');
+        const mainContainer = document.getElementById('mainContainer');
+        const btnBlock = document.getElementById('btnBlock');
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const moves = [
+            {x: -55, y: -45},
+            {x: 60, y: -50},
+            {x: -50, y: 55},
+            {x: 55, y: 45},
+            {x: 0, y: -65},
+            {x: -65, y: 0},
+            {x: 65, y: 10}
+        ];
+        
+        let lastIndex = -1;
+        let clickCount = 0;
+
+        function moveButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            clickCount++;
+            noBtn.classList.remove('shake-light');
+            noBtn.classList.remove('shake-hard');
+
+            if (clickCount === 1) {
+                noBtn.innerHTML = "Нет";
+            }
+            else if (clickCount === 2) {
+                noBtn.innerHTML = "😃";
+                setTimeout(() => noBtn.classList.add('shake-light'), 10);
+            } 
+            else if (clickCount === 3) {
+                noBtn.innerHTML = "бля мал 😠";
+                noBtn.style.background = "linear-gradient(135deg, #ffe3e3, #fcc)";
+            }
+            else if (clickCount >= 4) {
+                noBtn.style.transform = 'translate(0, 0)';
+                noBtn.style.display = 'none';
+                
+                yesBtn.innerHTML = "не ахуевай ээээ<br>(ДА ЛЮБЛЮ😘)";
+                yesBtn.style.flex = '1'; 
+                yesBtn.style.padding = '15px 10px';
+                yesBtn.style.fontSize = '1.3rem';
+                yesBtn.style.borderRadius = '20px';
+                return; 
+            }
+
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * moves.length);
+            } while (randomIndex === lastIndex);
+            
+            lastIndex = randomIndex;
+            const nextMove = moves[randomIndex];
+
+            noBtn.style.setProperty('--tx', `${nextMove.x}px`);
+            noBtn.style.setProperty('--ty', `${nextMove.y}px`);
+            noBtn.style.transform = `translate(${nextMove.x}px, ${nextMove.y}px)`;
+
+            if (clickCount === 3) {
+                setTimeout(() => noBtn.classList.add('shake-hard'), 10);
+            }
+        }
+
+        let IsThrottled = false;
+        function handleAction(e) {
+            if (IsThrottled) return;
+            IsThrottled = true;
+            moveButton(e);
+            setTimeout(() => { IsThrottled = false; }, 100);
+        }
+
+        noBtn.addEventListener('touchstart', handleAction, { passive: false });
+        noBtn.addEventListener('mousedown', handleAction);
+
+        // Стадия 1 финала
+        yesBtn.addEventListener('click', () => {
+            fartSound.currentTime = 0;
+            fartSound.play().catch(err => console.log(err));
+
+            mainContainer.style.display = 'none';
+            finalBg.classList.add('show');
+            finalText.classList.add('show');
+
+            setTimeout(() => {
+                finalBg.classList.remove('show');
+                finalText.classList.remove('show');
+                setTimeout(startStage2, 800);
+            }, 4000);
+        });
+
+        // Стадия 2 (Выбор сасной)
+        function startStage2() {
+            mainContainer.style.display = 'block';
+            question.innerHTML = "кто у меня самая сасная womAn -ка ??:)";
+            
+            btnBlock.innerHTML = '';
+            btnBlock.classList.add('vertical');
+
+            const options = ["ЯЯ", "Анара🔴", "мЭнгоо мэнᥬ🙂‍ᩤ"];
+
+            options.forEach(text => {
+                const newBtn = document.createElement('button');
+                newBtn.className = 'btn stage2-btn';
+                newBtn.innerHTML = text;
+                
+                const finalAction = (e) => {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    
+                    kissSound.currentTime = 0;
+                    kissSound.play().catch(err => console.log(err));
+
+                    mainContainer.style.display = 'none';
+                    weBg.classList.add('show');
+                    weText.classList.add('show');
+
+                    // Через 1.5 секунды после поцелуя врубаем ТУТУРУ, салюты и гифки!
+                    setTimeout(startAnimeMadness, 1500);
+                };
+
+                newBtn.addEventListener('touchstart', finalAction, { passive: false });
+                newBtn.addEventListener('click', finalAction);
+                btnBlock.appendChild(newBtn);
+            });
+        }
+
+        // --- БЕЗУМИЕ С САЛЮТАМИ И АНИМЕ ГИФКАМИ ---
+        function startAnimeMadness() {
+            // Звук тутуру
+            tuturuSound.currentTime = 0;
+            tuturuSound.play().catch(err => console.log(err));
+
+            // Активируем холст салюта
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            createFireworkLoop();
+
+            // Запускаем бесконечный спавн гифок
+            setInterval(spawnAnimeGif, 400);
+        }
+
+        // Спавн аниме-гифок в рандомных местах
+        function spawnAnimeGif() {
+            const gifNum = Math.floor(Math.random() * 7) + 1; // Рандом от 1 до 7
+            const img = document.createElement('img');
+            img.src = `anime${gifNum}.gif`;
+            img.className = 'anime-gif';
+
+            // Рандомная позиция на экране (с отступами, чтобы не вылезали за края)
+            const x = Math.random() * (window.innerWidth - 150);
+            const y = Math.random() * (window.innerHeight - 150);
+
+            img.style.left = `${x}px`;
+            img.style.top = `${y}px`;
+
+            document.body.appendChild(img);
+
+            // Удаляем элемент из DOM после окончания CSS анимации
+            setTimeout(() => {
+                img.remove();
+            }, 2500);
+        }
+
+        // --- ДВИЖОК САЛЮТОВ НА CANVAS ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        let particles = [];
+        function createFireworkLoop() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; // Оставляем легкий шлейф
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // С шансом подрываем новый салют в каждом кадре
+            if (Math.random() < 0.05) {
+                const targetX = Math.random() * canvas.width;
+                const targetY = Math.random() * (canvas.height * 0.6); // Взрывы в верхней части экрана
+                const particleCount = 40;
+                const hue = Math.random() * 360;
+
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: targetX,
+                        y: targetY,
+                        angle: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 5 + 2,
+                        friction: 0.95,
+                        gravity: 0.12,
+                        hue: hue,
+                        alpha: 1,
+                        decay: Math.random() * 0.015 + 0.015
+                    });
+                }
+            }
+
+            // Отрисовка и обновление частиц салюта
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.speed *= p.friction;
+                p.x += Math.cos(p.angle) * p.speed;
+                p.y += Math.sin(p.angle) * p.speed + p.gravity;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${p.hue}, 100%, 60%)`;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = `hsl(${p.hue}, 100%, 60%)`;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(createFireworkLoop);
+        }
+    </script>
+
+</body>
+</html>
